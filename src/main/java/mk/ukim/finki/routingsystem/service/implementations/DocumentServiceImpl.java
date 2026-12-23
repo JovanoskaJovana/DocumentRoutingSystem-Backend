@@ -16,6 +16,7 @@ import mk.ukim.finki.routingsystem.model.enumerations.ActionType;
 import mk.ukim.finki.routingsystem.model.enumerations.DocumentStatus;
 import mk.ukim.finki.routingsystem.model.enumerations.EmployeeType;
 import mk.ukim.finki.routingsystem.model.exceptions.*;
+import mk.ukim.finki.routingsystem.outbox.OutboxWriter;
 import mk.ukim.finki.routingsystem.repository.*;
 import mk.ukim.finki.routingsystem.service.DocumentService;
 import mk.ukim.finki.routingsystem.service.DocumentVersionService;
@@ -56,8 +57,9 @@ public class DocumentServiceImpl implements DocumentService {
   private final ApplicationEventPublisher applicationEventPublisher;
   private final DocumentVersionRepository documentVersionRepository;
   private final ManualReviewActionRepository manualReviewActionRepository;
+  private final OutboxWriter outboxWriter;
 
-  public DocumentServiceImpl(DocumentRepository documentRepository, DocumentMapper documentMapper, EmployeeRepository employeeRepository, DocumentVersionService documentVersionService, DocumentRouter documentRouter, CompanyRepository companyRepository, DocumentTextExtractor documentTextExtractor, DepartmentRepository departmentRepository, ApplicationEventPublisher applicationEventPublisher, DocumentVersionRepository documentVersionRepository, ManualReviewActionRepository manualReviewActionRepository) {
+  public DocumentServiceImpl(DocumentRepository documentRepository, DocumentMapper documentMapper, EmployeeRepository employeeRepository, DocumentVersionService documentVersionService, DocumentRouter documentRouter, CompanyRepository companyRepository, DocumentTextExtractor documentTextExtractor, DepartmentRepository departmentRepository, ApplicationEventPublisher applicationEventPublisher, DocumentVersionRepository documentVersionRepository, ManualReviewActionRepository manualReviewActionRepository, OutboxWriter outboxWriter) {
     this.documentRepository = documentRepository;
     this.documentMapper = documentMapper;
     this.employeeRepository = employeeRepository;
@@ -69,6 +71,7 @@ public class DocumentServiceImpl implements DocumentService {
     this.applicationEventPublisher = applicationEventPublisher;
     this.documentVersionRepository = documentVersionRepository;
     this.manualReviewActionRepository = manualReviewActionRepository;
+    this.outboxWriter = outboxWriter;
   }
 
   @Override
@@ -322,6 +325,7 @@ public class DocumentServiceImpl implements DocumentService {
     DocumentStatus from = document.getDocumentStatus();
     document.setDocumentStatus(DocumentStatus.APPROVED);
     documentRepository.save(document);
+    outboxWriter.documentDecided(documentId, companyId, employeeId, DocumentStatus.APPROVED);
 
     applicationEventPublisher.publishEvent(new DocumentActionRequestedEvent(
             document.getId(),
@@ -349,6 +353,7 @@ public class DocumentServiceImpl implements DocumentService {
     DocumentStatus from = document.getDocumentStatus();
     document.setDocumentStatus(DocumentStatus.REJECTED);
     documentRepository.save(document);
+    outboxWriter.documentDecided(documentId, companyId, employeeId, DocumentStatus.REJECTED);
 
     applicationEventPublisher.publishEvent(new DocumentActionRequestedEvent(
             document.getId(),
