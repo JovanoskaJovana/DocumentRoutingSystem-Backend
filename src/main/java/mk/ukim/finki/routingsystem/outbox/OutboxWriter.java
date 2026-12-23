@@ -1,7 +1,7 @@
 package mk.ukim.finki.routingsystem.outbox;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import mk.ukim.finki.routingsystem.model.enumerations.DocumentStatus;
 import org.springframework.stereotype.Component;
@@ -37,7 +37,7 @@ public class OutboxWriter {
   private String toJson(DocumentDecidedMessage message) {
     try {
       return objectMapper.writeValueAsString(message);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       // Unchecked on purpose: a checked exception would let the decision commit without its event.
       throw new IllegalStateException("Could not write the event for document " + message.documentId(), e);
     }
