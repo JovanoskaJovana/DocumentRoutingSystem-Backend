@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit;
 @ConditionalOnProperty("app.outbox.relay.enabled")
 public class OutboxRelay {
 
-  static final String TOPIC = "document-events";
+  public static final String TOPIC = "document-events";
 
   private final OutboxEventRepository outboxEventRepository;
   private final KafkaTemplate<String, String> kafkaTemplate;
