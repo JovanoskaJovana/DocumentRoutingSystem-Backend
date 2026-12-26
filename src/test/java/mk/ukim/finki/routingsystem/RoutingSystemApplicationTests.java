@@ -11,7 +11,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @SpringBootTest
 @Testcontainers
 @TestPropertySource(properties = {
-		"spring.jpa.hibernate.ddl-auto=create-drop",
+		"spring.jpa.hibernate.ddl-auto=validate",
 		"spring.jpa.show-sql=false",
 		"jwt.secret=dGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQtMTIzNDU2Nzg=",
 		"jwt.expiration=3600000"

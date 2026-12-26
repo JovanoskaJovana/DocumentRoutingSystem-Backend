@@ -42,7 +42,7 @@ import static org.assertj.core.api.Assertions.tuple;
 @SpringBootTest
 @Testcontainers
 @TestPropertySource(properties = {
-        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.jpa.hibernate.ddl-auto=validate",
         "spring.jpa.show-sql=false",
         "spring.jpa.properties.hibernate.session_factory.statement_inspector="
                 + "mk.ukim.finki.routingsystem.service.InboxQueryCountIT$SqlRecorder",
