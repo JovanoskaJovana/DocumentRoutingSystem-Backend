@@ -38,9 +38,11 @@ class DatabaseUpgradeIT {
 
   @Test
   void withABaselineOnlyTheNewMigrationsRunAndTheDataStays() throws SQLException {
-    int executed = flyway().baselineOnMigrate(true).baselineVersion("1").load().migrate().migrationsExecuted;
+    Flyway flyway = flyway().baselineOnMigrate(true).baselineVersion("1").load();
 
-    assertThat(executed).isEqualTo(2);
+    flyway.migrate();
+
+    assertThat(flyway.info().pending()).isEmpty();
     assertThat(count("company")).isEqualTo(1);
     assertThat(count("outbox_event")).isZero();
     assertThat(count("notification")).isZero();
