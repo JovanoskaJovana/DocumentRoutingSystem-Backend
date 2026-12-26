@@ -152,8 +152,8 @@ class ErrorHandlingIT {
             new CreateDocumentDto(title), file, signatory.getId(), company.getId()))
             .isInstanceOf(IOException.class);
 
-    assertThat(documentRepository.findAll())
-            .noneMatch(document -> title.equals(document.getTitle()));
+    // Compare titles, not documents: printing a Document in a failure message loads lazy relations and crashes
+    assertThat(documentRepository.findAll()).extracting(Document::getTitle).doesNotContain(title);
   }
 
   private Long createDocument(DocumentStatus status, byte[] fileData) {
