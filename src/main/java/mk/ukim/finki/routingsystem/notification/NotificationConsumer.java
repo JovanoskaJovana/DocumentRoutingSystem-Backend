@@ -16,12 +16,14 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class NotificationConsumer {
 
+  static final String GROUP = "notifications";
+
   private final NotificationService notificationService;
   private final ObjectMapper objectMapper;
 
   @KafkaListener(
           topics = OutboxRelay.TOPIC,
-          groupId = "notifications",
+          groupId = GROUP,
           autoStartup = "${app.notifications.consumer.enabled:false}",
           // A group without a bookmark starts from the oldest event instead of missing earlier ones.
           properties = "auto.offset.reset=earliest")
